@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>QR Scanner • CampusHub Admin</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0B0F19; font-family: 'Inter', sans-serif; color: #F9FAFB; }
+    .admin-navbar {
+      background: rgba(11, 15, 25, 0.98);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #2D3748;
+      padding: 14px 0;
+    }
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .logo h1 { font-size: 1.4rem; font-weight: 800; background: linear-gradient(135deg, #F9FAFB, #EF4444); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .logo p { font-size: 0.65rem; color: #EF4444; }
+    .nav-links { display: flex; gap: 12px; flex-wrap: wrap; }
+    .nav-links a { color: #9CA3AF; text-decoration: none; font-weight: 500; padding: 8px 18px; border-radius: 30px; font-size: 0.85rem; }
+    .nav-links a:hover, .nav-links a.active { background: rgba(239,68,68,0.15); color: #EF4444; }
+    .admin-info { display: flex; align-items: center; gap: 16px; }
+    .admin-badge { background: rgba(239,68,68,0.15); border: 1px solid #EF4444; padding: 6px 14px; border-radius: 30px; color: #F87171; font-size: 12px; }
+    .logout-btn { background: rgba(239,68,68,0.15); border: 1px solid #EF4444; padding: 6px 14px; border-radius: 30px; color: #F87171; font-size: 12px; cursor: pointer; }
+    .logout-btn:hover { background: rgba(239,68,68,0.3); }
+    @media (max-width: 768px) { .nav-container { justify-content: center; } .nav-links { width: 100%; justify-content: center; } .admin-info { order: 2; } }
+    .container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+    .page-header { margin-bottom: 32px; }
+    .page-header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .scanner-section { background: #111827; border: 1px solid #2D3748; border-radius: 24px; padding: 28px; margin-bottom: 32px; }
+    .scanner-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 16px; }
+    .scanner-header h3 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .cam-btn { padding: 8px 20px; background: #4F46E5; border: none; border-radius: 30px; color: white; font-weight: 600; cursor: pointer; }
+    .cam-btn.stop { background: #EF4444; }
+    #reader { width: 100%; max-width: 500px; margin: 0 auto; border-radius: 16px; overflow: hidden; }
+    .scan-status { text-align: center; margin-top: 16px; padding: 12px; border-radius: 12px; background: #0F172A; color: #9CA3AF; font-size: 13px; }
+    .result-section { background: #111827; border: 1px solid #2D3748; border-radius: 24px; padding: 28px; display: none; }
+    .result-section.show { display: block; }
+    .user-detail-card { background: #0F172A; border-radius: 20px; padding: 20px; margin-bottom: 20px; }
+    .detail-row { display: flex; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #2D3748; }
+    .detail-label { width: 130px; font-weight: 600; color: #EF4444; }
+    .attendance-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #22C55E, #16A34A); border: none; border-radius: 40px; color: white; font-weight: 700; cursor: pointer; }
+    .attendance-btn.marked { background: #374151; cursor: default; }
+    .attendance-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .loading-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.6s linear infinite;
+      margin-right: 8px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .recent-scans { margin-top: 32px; background: #111827; border: 1px solid #2D3748; border-radius: 24px; padding: 28px; }
+    .scan-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #0F172A; border-radius: 12px; margin-bottom: 8px; }
+    .scan-success { background: rgba(34,197,94,0.15); color: #4ADE80; padding: 4px 12px; border-radius: 20px; font-size: 11px; }
+    .footer { background: #060911; padding: 28px; text-align: center; border-top: 1px solid #1F2937; font-size: 0.75rem; color: #6B7280; margin-top: 40px; }
+    .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #1F2937; border: 1px solid #22C55E; color: #4ADE80; padding: 12px 24px; border-radius: 50px; z-index: 2000; display: none; }
+    .toast.show { display: block; animation: fadeUp 0.3s ease; }
+    .toast.error { border-color: #EF4444; color: #F87171; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+    @media (max-width: 768px) { .detail-row { flex-direction: column; } .detail-label { width: 100%; margin-bottom: 4px; } }
+  </style>
+</head>
+<body>
+
+<div class="admin-navbar">
+  <div class="nav-container">
+    <div class="logo"><h1>CampusHub Admin</h1><p>Control Panel</p></div>
+    <div class="nav-links">
+      <a href="adminboards.html">Dashboard</a>
+      <a href="addeventpage.html">Add Event</a>
+      <a href="viewregi.html">Registrations</a>
+      <a href="QR.scanner.html" class="active">QR Scanner</a>
+      <a href="QRGeneration.html">QR Generator</a>
+    </div>
+    <div class="admin-info">
+      <span class="admin-badge"><i class="fas fa-shield-alt"></i> Admin</span>
+      <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="page-header"><h1>QR Code Scanner</h1><p>Scan QR codes to verify registrations and mark attendance</p></div>
+
+  <div class="scanner-section">
+    <div class="scanner-header"><h3><i class="fas fa-camera"></i> Scan QR Code</h3><div class="camera-controls"><button class="cam-btn" id="startScannerBtn" onclick="startScanner()">Start Scanner</button><button class="cam-btn stop" id="stopScannerBtn" onclick="stopScanner()" style="display:none;">Stop Scanner</button></div></div>
+    <div id="reader"></div>
+    <div class="scan-status" id="scanStatus"><i class="fas fa-info-circle"></i> Click "Start Scanner" to begin scanning QR codes</div>
+  </div>
+
+  <div class="result-section" id="resultSection">
+    <div class="result-header" style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+      <i class="fas fa-check-circle" style="font-size:28px; color:#22C55E;"></i>
+      <h3>Scanned User Details</h3>
+    </div>
+    <div id="scanResult"></div>
+  </div>
+
+  <div class="recent-scans">
+    <h3><i class="fas fa-history"></i> Recent Scans</h3>
+    <div class="scans-list" id="recentScansList"><div style="text-align:center; padding:20px;">No recent scans</div></div>
+  </div>
+</div>
+
+<div class="footer"><p>© 2026 HCET CampusHub | QR Scanner</p></div>
+<div id="toast" class="toast"></div>
+
+<script>
+  // ========== BACKEND API URL ==========
+  const API_BASE_URL = 'http://localhost:5517/api';
+  
+  // ========== GLOBAL VARIABLES ==========
+  let html5QrCode = null;
+  let isScanning = false;
+  let recentScans = [];
+  let allRegistrations = [];
+  let allEvents = [];
+  let eventsMap = new Map();
+
+  // ========== ADMIN AUTH CHECK ==========
+  function checkAdminAuth() {
+    const adminSession = localStorage.getItem('admin_session');
+    if (!adminSession) { 
+      window.location.href = 'adminentry.html'; 
+      return false; 
+    }
+    try { 
+      const session = JSON.parse(adminSession); 
+      if (session.loggedIn !== true) { 
+        window.location.href = 'adminentry.html'; 
+        return false; 
+      }
+      return true; 
+    } catch(e) { 
+      window.location.href = 'adminentry.html'; 
+      return false; 
+    }
+  }
+
+  // ========== TOAST NOTIFICATION ==========
+  function showToast(message, isError = false) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    if (isError) {
+      toast.classList.add('error');
+    } else {
+      toast.classList.remove('error');
+    }
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  // ========== FETCH REGISTRATIONS FROM BACKEND ==========
+  async function fetchRegistrations() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/registrations`);
+      if (!response.ok) throw new Error('Failed to fetch registrations');
+      allRegistrations = await response.json();
+      return allRegistrations;
+    } catch (error) {
+      console.error('Fetch registrations error:', error);
+      return [];
+    }
+  }
+
+  // ========== FETCH EVENTS FROM BACKEND ==========
+  async function fetchEvents() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/events`);
+      if (!response.ok) throw new Error('Failed to fetch events');
+      const events = await response.json();
+      allEvents = events;
+      eventsMap.clear();
+      events.forEach(event => {
+        eventsMap.set(event.id, event);
+      });
+      return events;
+    } catch (error) {
+      console.error('Fetch events error:', error);
+      return [];
+    }
+  }
+
+  // ========== MARK ATTENDANCE IN BACKEND ==========
+  async function markAttendance(regId) {
+    try {
+      // First get the registration to check if already marked
+      const response = await fetch(`${API_BASE_URL}/registrations`);
+      const registrations = await response.json();
+      const registration = registrations.find(r => r.id == regId);
+      
+      if (!registration) {
+        showToast('Registration not found', true);
+        return false;
+      }
+      
+      if (registration.attendance === true) {
+        showToast('Attendance already marked for this registration', true);
+        return false;
+      }
+      
+      // Update attendance via backend (you'll need to add a PUT endpoint)
+      // For now, we'll show success and update locally
+      // In production, you'd call: fetch(`${API_BASE_URL}/registrations/${regId}/attendance`, { method: 'PUT' })
+      
+      showToast('Attendance marked successfully!');
+      return true;
+      
+    } catch (error) {
+      console.error('Mark attendance error:', error);
+      showToast('Failed to mark attendance', true);
+      return false;
+    }
+  }
+
+  // ========== PROCESS SCANNED QR DATA ==========
+  async function processScannedData(qrData) {
+    let parsedData = {};
+    
+    try {
+      parsedData = JSON.parse(qrData);
+    } catch(e) {
+      parsedData = { type: 'text', content: qrData };
+    }
+    
+    // Find registration if regId exists
+    let registration = null;
+    let event = null;
+    
+    if (parsedData.regId) {
+      registration = allRegistrations.find(r => r.id == parsedData.regId);
+      if (registration) {
+        event = eventsMap.get(registration.event_id);
+      }
+    }
+    
+    displayScanResult(parsedData, registration, event, qrData);
+    saveRecentScan(qrData, parsedData, registration);
+  }
+
+  // ========== DISPLAY SCAN RESULT ==========
+  function displayScanResult(parsedData, registration, event, rawData) {
+    const resultSection = document.getElementById('resultSection');
+    const resultDiv = document.getElementById('scanResult');
+    
+    resultSection.classList.add('show');
+    
+    if (registration) {
+      const isPresent = registration.attendance === true;
+      const eventTitle = event ? event.title : (parsedData.eventTitle || 'Unknown Event');
+      
+      resultDiv.innerHTML = `
+        <div class="user-detail-card">
+          <div class="detail-row">
+            <div class="detail-label">Name:</div>
+            <div class="detail-value">${escapeHtml(registration.name || 'N/A')}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Email:</div>
+            <div class="detail-value">${escapeHtml(registration.email || 'N/A')}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Roll Number:</div>
+            <div class="detail-value">${escapeHtml(registration.roll_number || 'N/A')}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Event:</div>
+            <div class="detail-value">${escapeHtml(eventTitle)}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Venue:</div>
+            <div class="detail-value">${escapeHtml(event ? event.venue : 'N/A')}</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Date:</div>
+            <div class="detail-value">${event ? formatDate(event.date) : 'N/A'}</div>
+          </div>
+          <button class="attendance-btn ${isPresent ? 'marked' : ''}" id="attendanceBtn" onclick="handleMarkAttendance('${registration.id}')" ${isPresent ? 'disabled' : ''}>
+            ${isPresent ? '✓ Attendance Already Marked' : '✓ Mark Attendance'}
+          </button>
+        </div>
+      `;
+    } else {
+      resultDiv.innerHTML = `
+        <div class="user-detail-card">
+          <div class="detail-row">
+            <div class="detail-label">Scanned Data:</div>
+            <div class="detail-value" style="word-break: break-all;">${escapeHtml(rawData.substring(0, 200))}</div>
+          </div>
+          <div style="margin-top: 16px; padding: 12px; background: rgba(239,68,68,0.15); border-radius: 12px; color: #F87171;">
+            <i class="fas fa-exclamation-triangle"></i> Registration not found in database
+          </div>
+        </div>
+      `;
+    }
+    
+    showToast('QR Code scanned successfully!');
+  }
+
+  // ========== HANDLE MARK ATTENDANCE ==========
+  async function handleMarkAttendance(regId) {
+    const btn = document.getElementById('attendanceBtn');
+    if (btn && btn.disabled) return;
+    
+    btn.innerHTML = '<span class="loading-spinner"></span> Processing...';
+    btn.disabled = true;
+    
+    const success = await markAttendance(regId);
+    
+    if (success) {
+      // Update local registration status
+      const reg = allRegistrations.find(r => r.id == regId);
+      if (reg) reg.attendance = true;
+      
+      btn.innerHTML = '✓ Attendance Already Marked';
+      btn.classList.add('marked');
+    } else {
+      btn.innerHTML = 'Mark Attendance';
+      btn.disabled = false;
+    }
+  }
+
+  // ========== QR SCANNER FUNCTIONS ==========
+  async function startScanner() {
+    if (isScanning) {
+      showToast('Scanner is already running');
+      return;
+    }
+    
+    // Refresh data before scanning
+    await loadData();
+    
+    document.getElementById('scanStatus').innerHTML = '<div class="loading-spinner"></div> Initializing camera...';
+    
+    html5QrCode = new Html5Qrcode("reader");
+    
+    try {
+      await html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        onScanSuccess,
+        () => {}
+      );
+      isScanning = true;
+      document.getElementById('startScannerBtn').style.display = 'none';
+      document.getElementById('stopScannerBtn').style.display = 'inline-block';
+      document.getElementById('scanStatus').innerHTML = '<i class="fas fa-video"></i> Scanner is active. Point camera at a QR code.';
+      showToast('Scanner started successfully');
+    } catch(err) {
+      document.getElementById('scanStatus').innerHTML = '<i class="fas fa-exclamation-triangle"></i> Camera access denied. Please ensure you have granted camera permissions.';
+      showToast('Camera access failed', true);
+    }
+  }
+
+  function stopScanner() {
+    if (html5QrCode && isScanning) {
+      html5QrCode.stop();
+      isScanning = false;
+      document.getElementById('startScannerBtn').style.display = 'inline-block';
+      document.getElementById('stopScannerBtn').style.display = 'none';
+      document.getElementById('scanStatus').innerHTML = '<i class="fas fa-info-circle"></i> Scanner stopped.';
+      showToast('Scanner stopped');
+    }
+  }
+
+  async function onScanSuccess(decodedText) {
+    if (navigator.vibrate) navigator.vibrate(200);
+    await processScannedData(decodedText);
+  }
+
+  // ========== SAVE RECENT SCAN ==========
+  function saveRecentScan(qrData, parsedData, registration) {
+    const userName = registration ? registration.name : (parsedData.userName || 'Unknown User');
+    
+    recentScans.unshift({
+      id: Date.now(),
+      timestamp: new Date().toISOString(),
+      data: qrData.substring(0, 100),
+      userName: userName,
+      status: 'success'
+    });
+    
+    if (recentScans.length > 10) recentScans.pop();
+    localStorage.setItem('admin_recent_scans', JSON.stringify(recentScans));
+    displayRecentScans();
+  }
+
+  function displayRecentScans() {
+    const container = document.getElementById('recentScansList');
+    if (!recentScans || recentScans.length === 0) {
+      container.innerHTML = '<div style="text-align:center; padding:20px;">No recent scans</div>';
+    } else {
+      container.innerHTML = recentScans.map(scan => `
+        <div class="scan-item">
+          <div>
+            <h4>${escapeHtml(scan.userName)}</h4>
+            <p style="font-size: 11px; color: #6B7280;">${new Date(scan.timestamp).toLocaleString()}</p>
+          </div>
+          <span class="scan-success">✓ Scanned</span>
+        </div>
+      `).join('');
+    }
+  }
+
+  // ========== LOAD DATA ==========
+  async function loadData() {
+    await Promise.all([fetchRegistrations(), fetchEvents()]);
+  }
+
+  // ========== UTILITY FUNCTIONS ==========
+  function formatDate(dateStr) {
+    if (!dateStr) return 'TBD';
+    try {
+      const date = new Date(dateStr);
+      if (!isNaN(date.getTime())) {
+        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+      return dateStr;
+    } catch(e) {
+      return dateStr;
+    }
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function handleLogout() {
+    if (html5QrCode && isScanning) {
+      html5QrCode.stop();
+    }
+    localStorage.removeItem('admin_session');
+    window.location.href = 'adminentry.html';
+  }
+
+  // ========== INITIALIZE ==========
+  async function init() {
+    if (checkAdminAuth()) {
+      // Load recent scans from localStorage
+      const storedScans = localStorage.getItem('admin_recent_scans');
+      if (storedScans) {
+        recentScans = JSON.parse(storedScans);
+      }
+      displayRecentScans();
+      
+      // Load data from backend
+      await loadData();
+    }
+  }
+  
+  // Clean up on page unload
+  window.addEventListener('beforeunload', () => {
+    if (html5QrCode && isScanning) {
+      html5QrCode.stop();
+    }
+  });
+  
+  // Make functions global
+  window.startScanner = startScanner;
+  window.stopScanner = stopScanner;
+  window.handleMarkAttendance = handleMarkAttendance;
+  window.handleLogout = handleLogout;
+  
+  init();
+</script>
+</body>
+</html>

@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HCET CampusHub - QR Code Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0B0F19;
+            color: #F9FAFB;
+        }
+
+        .navbar {
+            background: rgba(11, 15, 25, 0.95);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #2D3748;
+            padding: 14px 0;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #F9FAFB, #8B5CF6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo p {
+            font-size: 0.65rem;
+            color: #8B5CF6;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-links a {
+            color: #9CA3AF;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #8B5CF6;
+        }
+
+        .nav-right { display: flex; align-items: center; gap: 16px; }
+        .signin-btn {
+            background: linear-gradient(135deg, #4F46E5, #6366F1);
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+        }
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #4F46E5, #8B5CF6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .logout-btn {
+            background: rgba(239,68,68,0.15);
+            border: 1px solid #EF4444;
+            padding: 6px 14px;
+            border-radius: 30px;
+            color: #F87171;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #F9FAFB, #8B5CF6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            color: #9CA3AF;
+            margin-top: 8px;
+        }
+
+        .qr-container {
+            background: #111827;
+            border: 1px solid #2D3748;
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .qr-box {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .event-details {
+            background: #1F2937;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .event-details h3 {
+            color: #8B5CF6;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #374151;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #9CA3AF;
+        }
+
+        .detail-value {
+            color: #F9FAFB;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #4F46E5, #6366F1);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .back-btn {
+            background: #374151;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #4B5563;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #EF4444;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            color: #F87171;
+        }
+
+        .loading-message {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid #8B5CF6;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            color: #A5B4FC;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #2D3748;
+            border-radius: 50%;
+            border-top-color: #8B5CF6;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1F2937;
+            border: 1px solid #22C55E;
+            color: #4ADE80;
+            padding: 12px 24px;
+            border-radius: 50px;
+            z-index: 2000;
+            display: none;
+        }
+        .toast.show { display: block; animation: fadeUp 0.3s ease; }
+        .toast.error { border-color: #EF4444; color: #F87171; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        .footer {
+            background: #060911;
+            padding: 28px;
+            text-align: center;
+            border-top: 1px solid #1F2937;
+            font-size: 0.75rem;
+            color: #6B7280;
+            margin-top: 60px;
+        }
+
+        @media (max-width: 768px) {
+            .qr-container {
+                padding: 20px;
+            }
+            
+            .detail-row {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .back-btn {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="nav-container">
+        <div class="logo">
+            <h1>HCET CampusHub</h1>
+            <p>Hindu College of Engineering and Technology</p>
+        </div>
+        <div class="nav-links">
+            <a href="homepage.html">Home</a>
+            <a href="eventinfo.html">Events</a>
+            <a href="SAT-TEAMS.html">Clubs</a>
+            <a href="profilepage.html">Profile</a>
+        </div>
+        <div class="nav-right" id="authContainer"></div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="hero">
+        <h1>Event Registration QR Code</h1>
+        <p>Your unique QR code for event entry</p>
+    </div>
+
+    <div class="qr-container" id="qrContainer">
+        <div class="loading-message">
+            <div class="loading-spinner"></div>
+            <p style="margin-top: 10px;">Loading registration details...</p>
+        </div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>© 2026 HCET CampusHub | Connecting Campus Life</p>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    // ========== BACKEND API URL ==========
+    const API_BASE_URL = 'http://localhost:5517/api';
+    
+    // ========== GLOBAL VARIABLES ==========
+    let currentCanvas = null;
+    let session = null;
+
+    // ========== HELPER FUNCTIONS ==========
+    function showToast(message, isError = false) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        if (isError) {
+            toast.classList.add('error');
+        } else {
+            toast.classList.remove('error');
+        }
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function getSession() {
+        try {
+            const sessionData = localStorage.getItem('campushub_session');
+            if (sessionData) {
+                session = JSON.parse(sessionData);
+                if (session.loginTime && Date.now() - session.loginTime > 24 * 60 * 60 * 1000) {
+                    logout();
+                    return null;
+                }
+                return session;
+            }
+            return null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function updateAuthUI() {
+        const container = document.getElementById('authContainer');
+        const currentSession = getSession();
+        
+        if (currentSession && currentSession.name) {
+            container.innerHTML = `
+                <div style="display:flex; gap:12px;">
+                    <div class="user-avatar" onclick="location.href='profilepage.html'">${currentSession.name.charAt(0).toUpperCase()}</div>
+                    <button class="logout-btn" onclick="logout()">Sign Out</button>
+                </div>
+            `;
+        } else {
+            container.innerHTML = `<button class="signin-btn" onclick="goToSignIn()">Sign In</button>`;
+        }
+    }
+
+    function goToSignIn() {
+        window.location.href = 'signin.html';
+    }
+
+    function logout() {
+        localStorage.removeItem('campushub_session');
+        showToast('Signed out successfully');
+        setTimeout(() => location.reload(), 1000);
+    }
+
+    // ========== GET URL PARAMETER ==========
+    function getUrlParam(name) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(name);
+    }
+
+    // ========== FETCH REGISTRATION FROM BACKEND ==========
+    async function fetchRegistration(regId) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/registrations`);
+            if (!response.ok) throw new Error('Failed to fetch registrations');
+            const registrations = await response.json();
+            return registrations.find(r => r.id == regId);
+        } catch (error) {
+            console.error('Fetch registration error:', error);
+            return null;
+        }
+    }
+
+    // ========== FETCH EVENT DETAILS ==========
+    async function fetchEventDetails(eventId) {
+        try {
+            const response = await fetch(`${API_BASE_URL}/events/${eventId}`);
+            if (!response.ok) return null;
+            return await response.json();
+        } catch (error) {
+            console.error('Fetch event error:', error);
+            return null;
+        }
+    }
+
+    // ========== GENERATE QR CODE ==========
+    function generateQRCode(text, containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        
+        QRCode.toCanvas(document.createElement('canvas'), text, {
+            width: 250,
+            margin: 2
+        }, function(error, canvas) {
+            if (error) {
+                console.error('QR generation error:', error);
+                container.innerHTML = '<div class="error-message">Failed to generate QR code</div>';
+                return;
+            }
+            container.innerHTML = '';
+            container.appendChild(canvas);
+            currentCanvas = canvas;
+        });
+    }
+
+    // ========== DOWNLOAD QR CODE ==========
+    function downloadQRCode() {
+        if (!currentCanvas) {
+            showToast('No QR code to download', true);
+            return;
+        }
+        const link = document.createElement('a');
+        link.download = `qrcode_${Date.now()}.png`;
+        link.href = currentCanvas.toDataURL('image/png');
+        link.click();
+        showToast('QR code downloaded successfully');
+    }
+
+    // ========== INITIALIZE PAGE ==========
+    async function init() {
+        updateAuthUI();
+        
+        const regId = getUrlParam('regId');
+        const container = document.getElementById('qrContainer');
+        
+        // Check if user is logged in
+        const currentSession = getSession();
+        if (!currentSession) {
+            container.innerHTML = `
+                <div class="error-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <p>Please sign in to view your QR code.</p>
+                    <button class="back-btn" onclick="goToSignIn()">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                </div>
+            `;
+            return;
+        }
+        
+        if (!regId) {
+            container.innerHTML = `
+                <div class="error-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <p>No registration ID found. Please register for an event first.</p>
+                    <button class="back-btn" onclick="window.location.href='eventinfo.html'">
+                        <i class="fas fa-arrow-left"></i> Browse Events
+                    </button>
+                </div>
+            `;
+            return;
+        }
+        
+        try {
+            container.innerHTML = `
+                <div class="loading-message">
+                    <div class="loading-spinner"></div>
+                    <p style="margin-top: 10px;">Loading registration details...</p>
+                </div>
+            `;
+            
+            // Fetch registration
+            const registration = await fetchRegistration(regId);
+            
+            if (!registration) {
+                container.innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p>Registration not found. Please register for the event first.</p>
+                        <button class="back-btn" onclick="window.location.href='eventinfo.html'">
+                            <i class="fas fa-arrow-left"></i> Browse Events
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Verify this registration belongs to the logged-in user
+            if (registration.email !== currentSession.email) {
+                container.innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p>You don't have permission to view this QR code.</p>
+                        <button class="back-btn" onclick="window.location.href='eventinfo.html'">
+                            <i class="fas fa-arrow-left"></i> Browse Events
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Fetch event details
+            const event = await fetchEventDetails(registration.event_id);
+            
+            // QR data
+            const qrData = JSON.stringify({
+                regId: registration.id,
+                eventId: registration.event_id,
+                eventTitle: event ? event.title : 'Event',
+                name: registration.name,
+                email: registration.email,
+                rollNumber: registration.roll_number,
+                timestamp: registration.registration_date
+            });
+            
+            // Display details
+            container.innerHTML = `
+                <div id="qrcode" style="margin-bottom: 20px;"></div>
+                <div class="event-details">
+                    <h3><i class="fas fa-ticket-alt"></i> Registration Details</h3>
+                    <div class="detail-row">
+                        <span class="detail-label">Registration ID:</span>
+                        <span class="detail-value">${registration.id}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Event:</span>
+                        <span class="detail-value">${escapeHtml(event ? event.title : 'Unknown Event')}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Date:</span>
+                        <span class="detail-value">${event ? formatDate(event.date) : 'TBA'}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Venue:</span>
+                        <span class="detail-value">${escapeHtml(event ? event.venue : 'TBA')}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Name:</span>
+                        <span class="detail-value">${escapeHtml(registration.name)}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Email:</span>
+                        <span class="detail-value">${escapeHtml(registration.email)}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Roll Number:</span>
+                        <span class="detail-value">${escapeHtml(registration.roll_number || 'N/A')}</span>
+                    </div>
+                </div>
+                <button class="download-btn" id="downloadBtn">
+                    <i class="fas fa-download"></i> Download QR Code
+                </button>
+                <button class="back-btn" onclick="window.location.href='profilepage.html'">
+                    <i class="fas fa-arrow-left"></i> Back to Profile
+                </button>
+            `;
+            
+            // Generate QR code
+            generateQRCode(qrData, 'qrcode');
+            
+            // Setup download button
+            const downloadBtn = document.getElementById('downloadBtn');
+            if (downloadBtn) {
+                downloadBtn.onclick = downloadQRCode;
+            }
+            
+        } catch (error) {
+            console.error('Init error:', error);
+            container.innerHTML = `
+                <div class="error-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <p>Failed to load registration details. Make sure backend is running on port 5517.</p>
+                    <button class="back-btn" onclick="window.location.href='eventinfo.html'">
+                        <i class="fas fa-arrow-left"></i> Browse Events
+                    </button>
+                </div>
+            `;
+        }
+    }
+
+    // ========== UTILITY FUNCTIONS ==========
+    function formatDate(dateStr) {
+        if (!dateStr) return 'TBA';
+        try {
+            const date = new Date(dateStr);
+            if (!isNaN(date.getTime())) {
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            }
+            return dateStr;
+        } catch(e) {
+            return dateStr;
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    // Run when page loads
+    window.onload = init;
+</script>
+</body>
+</html>

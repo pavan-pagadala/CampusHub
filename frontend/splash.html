@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>HCET CampusHub • Welcome</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0B0F19;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Animated Background Particles */
+    .bg-particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      background: rgba(139, 92, 246, 0.1);
+      border-radius: 50%;
+      animation: float 20s infinite ease-in-out;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) translateX(0); }
+      50% { transform: translateY(-100px) translateX(50px); }
+    }
+
+    /* Main Container - Web Responsive */
+    .splash-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Premium Card */
+    .splash-card {
+      background: linear-gradient(145deg, #111827, #0F172A);
+      border-radius: 48px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(139, 92, 246, 0.2);
+    }
+
+    /* Premium Flood Animation */
+    .splash-flood {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #4F46E5, #8B5CF6, #C084FC);
+      z-index: 20;
+      border-radius: 48px;
+      animation: floodOut 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      animation-delay: 0.6s;
+    }
+    @keyframes floodOut {
+      0% { clip-path: circle(150% at center); opacity: 1; }
+      100% { clip-path: circle(0% at 50% 40%); opacity: 0; }
+    }
+
+    /* Content Area */
+    .content {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 40px;
+      text-align: center;
+      min-height: 600px;
+    }
+
+    /* Premium Logo Animation */
+    .brand-mark {
+      width: 130px;
+      height: 130px;
+      background: linear-gradient(135deg, #1E293B, #0F172A);
+      border-radius: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 40px rgba(79, 70, 229, 0.4), 0 0 0 2px rgba(139, 92, 246, 0.3);
+      opacity: 0;
+      transform: scale(0.3);
+      animation: iconReveal 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      animation-delay: 1s;
+      overflow: hidden;
+    }
+    .brand-mark .logo-text {
+      font-size: 42px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #F9FAFB, #8B5CF6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    @keyframes iconReveal {
+      0% { opacity: 0; transform: scale(0.3); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Premium Text Animations */
+    .campus-tag {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      background: linear-gradient(135deg, #8B5CF6, #C084FC);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-top: 28px;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.6s ease forwards;
+      animation-delay: 1.2s;
+    }
+
+    h1 {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-top: 8px;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.6s ease forwards;
+      animation-delay: 1.3s;
+    }
+    h1 .gradient-text {
+      background: linear-gradient(135deg, #F9FAFB, #8B5CF6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    h1 .accent {
+      background: linear-gradient(135deg, #8B5CF6, #C084FC);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .tagline {
+      font-size: 15px;
+      color: #9CA3AF;
+      margin-top: 12px;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.6s ease forwards;
+      animation-delay: 1.4s;
+    }
+
+    .college-name {
+      font-size: 13px;
+      color: #6B7280;
+      margin-top: 8px;
+      letter-spacing: 0.5px;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.6s ease forwards;
+      animation-delay: 1.45s;
+    }
+
+    /* Premium Divider */
+    .divider {
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(90deg, #4F46E5, #8B5CF6, #C084FC);
+      border-radius: 2px;
+      margin-top: 40px;
+      opacity: 0;
+      animation: fadeIn 0.5s ease forwards;
+      animation-delay: 1.6s;
+    }
+
+    /* Premium Button */
+    .btn-enter {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #4F46E5, #6366F1);
+      color: white;
+      border: none;
+      border-radius: 40px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 40px;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.6s ease forwards;
+      animation-delay: 1.8s;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+    }
+    .btn-enter:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(79, 70, 229, 0.5);
+      background: linear-gradient(135deg, #6366F1, #8B5CF6);
+    }
+    .btn-enter i {
+      margin-left: 8px;
+      transition: transform 0.3s ease;
+    }
+    .btn-enter:hover i {
+      transform: translateX(4px);
+    }
+
+    /* Footer Note */
+    .footer-note {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 11px;
+      color: #4B5563;
+      opacity: 0;
+      animation: fadeIn 0.5s ease forwards;
+      animation-delay: 2s;
+    }
+    .footer-note i {
+      color: #8B5CF6;
+      margin: 0 4px;
+    }
+
+    @keyframes fadeUp {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    /* Loading Progress Bar */
+    .progress-container {
+      width: 80%;
+      max-width: 250px;
+      margin: 30px auto 0;
+      opacity: 0;
+      animation: fadeIn 0.5s ease forwards;
+      animation-delay: 2s;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 3px;
+      background: #2D3748;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #8B5CF6, #C084FC);
+      border-radius: 3px;
+      animation: fillProgress 3s linear forwards;
+    }
+    @keyframes fillProgress {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    /* Responsive */
+    @media (max-width: 550px) {
+      .splash-container { padding: 16px; }
+      .content { padding: 40px 28px; min-height: 500px; }
+      h1 { font-size: 32px; }
+      .brand-mark { width: 100px; height: 100px; }
+      .brand-mark .logo-text { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Background Particles -->
+  <div class="bg-particles" id="particles"></div>
+
+  <div class="splash-container">
+    <div class="splash-card">
+      <div class="splash-flood"></div>
+      <div class="content">
+        <div class="brand-mark">
+          <span class="logo-text">HCET</span>
+        </div>
+        <div class="campus-tag">HINDU COLLEGE OF ENGINEERING & TECHNOLOGY</div>
+        <h1>
+          <span class="gradient-text">Campus</span><span class="accent">Hub</span>
+        </h1>
+        <p class="tagline">Discover events · Join clubs · Stay connected</p>
+        <div class="college-name">
+          <i class="fas fa-map-marker-alt" style="font-size: 10px;"></i> Guntur, Andhra Pradesh
+        </div>
+        <div class="divider"></div>
+        
+        <!-- Loading Progress Bar -->
+        <div class="progress-container">
+          <div class="progress-bar">
+            <div class="progress-fill"></div>
+          </div>
+        </div>
+        
+        <a href="homepage.html" class="btn-enter" id="enterBtn">
+          Explore events <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+    <div class="footer-note">
+      <i class="fas fa-heart"></i> HCET Campus Community <i class="fas fa-heart"></i>
+    </div>
+  </div>
+
+  <script>
+    // Create animated background particles
+    function createParticles() {
+      const container = document.getElementById('particles');
+      const particleCount = 50;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        const size = Math.random() * 60 + 20;
+        particle.style.width = size + 'px';
+        particle.style.height = size + 'px';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 20 + 's';
+        particle.style.animationDuration = (Math.random() * 15 + 10) + 's';
+        particle.style.opacity = Math.random() * 0.3 + 0.05;
+        container.appendChild(particle);
+      }
+    }
+    
+    createParticles();
+    
+    // AUTO-REDIRECT TO HOMEPAGE AFTER EXACTLY 3 SECONDS
+    // The splash screen is visible for 3 seconds before redirecting
+    setTimeout(function() {
+      window.location.href = 'homepage.html';
+    }, 3000);
+    
+    // Handle manual click (if user clicks before auto-redirect)
+    document.getElementById('enterBtn').addEventListener('click', function(e) {
+      e.preventDefault();
+      window.location.href = 'homepage.html';
+    });
+  </script>
+</body>
+</html>

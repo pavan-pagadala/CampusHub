@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Admin Dashboard • CampusHub</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0B0F19; font-family: 'Inter', sans-serif; color: #F9FAFB; }
+    .admin-navbar {
+      background: rgba(11, 15, 25, 0.98);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #2D3748;
+      padding: 14px 0;
+    }
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .logo h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #F9FAFB, #EF4444);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .logo p { font-size: 0.65rem; color: #EF4444; }
+    .nav-links { display: flex; gap: 12px; flex-wrap: wrap; }
+    .nav-links a {
+      color: #9CA3AF;
+      text-decoration: none;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+    }
+    .nav-links a:hover, .nav-links a.active { background: rgba(239,68,68,0.15); color: #EF4444; }
+    .admin-info { display: flex; align-items: center; gap: 16px; }
+    .admin-badge {
+      background: rgba(239,68,68,0.15);
+      border: 1px solid #EF4444;
+      padding: 6px 14px;
+      border-radius: 30px;
+      color: #F87171;
+      font-size: 12px;
+    }
+    .logout-btn {
+      background: rgba(239,68,68,0.15);
+      border: 1px solid #EF4444;
+      padding: 6px 14px;
+      border-radius: 30px;
+      color: #F87171;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .logout-btn:hover { background: rgba(239,68,68,0.3); }
+    @media (max-width: 768px) {
+      .nav-container { justify-content: center; }
+      .nav-links { width: 100%; justify-content: center; }
+      .admin-info { order: 2; }
+    }
+    .container { max-width: 1400px; margin: 0 auto; padding: 40px 24px; }
+    .welcome-header { margin-bottom: 32px; }
+    .welcome-header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+    .stat-card {
+      background: #111827;
+      border: 1px solid #2D3748;
+      border-radius: 24px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      transition: all 0.3s ease;
+    }
+    .stat-card:hover { border-color: #EF4444; transform: translateY(-4px); }
+    .stat-icon {
+      width: 60px;
+      height: 60px;
+      background: rgba(239,68,68,0.15);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: #EF4444;
+    }
+    .stat-info .stat-number { font-size: 32px; font-weight: 800; }
+    .stat-info .stat-label { font-size: 13px; color: #6B7280; margin-top: 4px; }
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+    .action-card {
+      background: #111827;
+      border: 1px solid #2D3748;
+      border-radius: 20px;
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+      transition: all 0.3s ease;
+    }
+    .action-card:hover { border-color: #EF4444; transform: translateY(-4px); background: #1E293B; }
+    .action-card i { font-size: 42px; color: #EF4444; margin-bottom: 16px; }
+    .action-card h3 { font-size: 18px; margin-bottom: 8px; color: #F9FAFB; }
+    .action-card p { font-size: 13px; color: #6B7280; }
+    .recent-section {
+      background: #111827;
+      border: 1px solid #2D3748;
+      border-radius: 24px;
+      overflow: hidden;
+    }
+    .section-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #2D3748;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-header h3 { font-size: 18px; font-weight: 700; }
+    .view-all { color: #EF4444; text-decoration: none; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid #2D3748; }
+    th { color: #EF4444; font-weight: 600; }
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status-upcoming { background: rgba(245,158,11,0.15); color: #FBBF24; }
+    .status-completed { background: rgba(34,197,94,0.15); color: #4ADE80; }
+    .loading-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #2D3748;
+      border-radius: 50%;
+      border-top-color: #EF4444;
+      animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .footer {
+      background: #060911;
+      padding: 28px;
+      text-align: center;
+      border-top: 1px solid #1F2937;
+      font-size: 0.75rem;
+      color: #6B7280;
+      margin-top: 40px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1F2937;
+      border: 1px solid #22C55E;
+      color: #4ADE80;
+      padding: 12px 24px;
+      border-radius: 50px;
+      z-index: 2000;
+      display: none;
+    }
+    .toast.show { display: block; animation: fadeUp 0.3s ease; }
+    .toast.error { border-color: #EF4444; color: #F87171; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+    @media (max-width: 768px) {
+      .container { padding: 24px 16px; }
+      .stat-card { padding: 16px; }
+      .stat-icon { width: 45px; height: 45px; font-size: 22px; }
+      .stat-info .stat-number { font-size: 24px; }
+      th, td { padding: 10px 12px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="admin-navbar">
+  <div class="nav-container">
+    <div class="logo"><h1>CampusHub Admin</h1><p>Control Panel</p></div>
+    <div class="nav-links">
+      <a href="adminboards.html" class="active">Dashboard</a>
+      <a href="addeventpage.html">Add Event</a>
+      <a href="viewregi.html">Registrations</a>
+      <a href="QR.scanner.html">QR Scanner</a>
+      <a href="QRGeneration.html">QR Generator</a>
+    </div>
+    <div class="admin-info">
+      <span class="admin-badge"><i class="fas fa-shield-alt"></i> Admin</span>
+      <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="welcome-header"><h1>Welcome back, Admin</h1><p>Here's what's happening with your campus events today.</p></div>
+
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-calendar-alt"></i></div><div class="stat-info"><div class="stat-number" id="totalEvents">-</div><div class="stat-label">Total Events</div></div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-info"><div class="stat-number" id="totalRegistrations">-</div><div class="stat-label">Registrations</div></div></div>
+    <div class="stat-card"><div class="stat-icon"><i class="fas fa-check-circle"></i></div><div class="stat-info"><div class="stat-number" id="upcomingEvents">-</div><div class="stat-label">Upcoming Events</div></div></div>
+  </div>
+
+  <div class="quick-actions">
+    <a href="addeventpage.html" class="action-card"><i class="fas fa-plus-circle"></i><h3>Add New Event</h3><p>Create and publish a new campus event</p></a>
+    <a href="viewregi.html" class="action-card"><i class="fas fa-users-viewfinder"></i><h3>View Registrations</h3><p>See who registered for events</p></a>
+    <a href="QR.scanner.html" class="action-card"><i class="fas fa-qrcode"></i><h3>QR Scanner</h3><p>Scan QR codes to mark attendance</p></a>
+    <a href="QRGeneration.html" class="action-card"><i class="fas fa-qrcode"></i><h3>QR Generator</h3><p>Create QR codes for events</p></a>
+  </div>
+
+  <div class="recent-section">
+    <div class="section-header"><h3><i class="fas fa-calendar-week"></i> Recent Events</h3><a href="addeventpage.html" class="view-all">+ Add New →</a></div>
+    <div style="overflow-x: auto;">
+      <table id="eventsTable">
+        <thead><tr><th>Event Name</th><th>Date</th><th>Venue</th><th>Registrations</th><th>Status</th></thead>
+        <tbody id="eventsTableBody"><tr><td colspan="5" style="text-align:center; padding:40px;"><div class="loading-spinner"></div> Loading events...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="footer"><p>© 2026 HCET CampusHub | Admin Dashboard</p></div>
+<div id="toast" class="toast"></div>
+
+<script>
+  // ========== BACKEND API URL ==========
+  const API_BASE_URL = 'http://localhost:5517/api';
+  
+  // ========== ADMIN AUTH CHECK ==========
+  function checkAdminAuth() {
+    const adminSession = localStorage.getItem('admin_session');
+    if (!adminSession) { 
+      window.location.href = 'adminentry.html'; 
+      return false; 
+    }
+    try {
+      const session = JSON.parse(adminSession);
+      if (session.loggedIn !== true) { 
+        window.location.href = 'adminentry.html'; 
+        return false; 
+      }
+      return true;
+    } catch(e) { 
+      window.location.href = 'adminentry.html'; 
+      return false; 
+    }
+  }
+
+  // ========== TOAST NOTIFICATION ==========
+  function showToast(message, isError = false) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    if (isError) {
+      toast.classList.add('error');
+    } else {
+      toast.classList.remove('error');
+    }
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  // ========== FETCH EVENTS FROM BACKEND ==========
+  async function fetchEvents() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/events`);
+      if (!response.ok) throw new Error('Failed to fetch events');
+      return await response.json();
+    } catch (error) {
+      console.error('Fetch events error:', error);
+      showToast('Failed to load events from server', true);
+      return [];
+    }
+  }
+
+  // ========== FETCH REGISTRATIONS FROM BACKEND ==========
+  async function fetchRegistrations() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/registrations`);
+      if (!response.ok) throw new Error('Failed to fetch registrations');
+      return await response.json();
+    } catch (error) {
+      console.error('Fetch registrations error:', error);
+      return [];
+    }
+  }
+
+  // ========== LOAD DASHBOARD DATA ==========
+  async function loadDashboard() {
+    try {
+      // Fetch data in parallel
+      const [events, registrations] = await Promise.all([
+        fetchEvents(),
+        fetchRegistrations()
+      ]);
+      
+      // Update stats
+      const totalEvents = events.length;
+      const totalRegistrations = registrations.length;
+      
+      // Calculate upcoming events (today or future)
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const upcomingEvents = events.filter(e => {
+        const eventDate = new Date(e.date);
+        eventDate.setHours(0, 0, 0, 0);
+        return eventDate >= today;
+      }).length;
+      
+      document.getElementById('totalEvents').textContent = totalEvents;
+      document.getElementById('totalRegistrations').textContent = totalRegistrations;
+      document.getElementById('upcomingEvents').textContent = upcomingEvents;
+      
+      // Display recent events (last 5)
+      displayRecentEvents(events, registrations);
+      
+    } catch (error) {
+      console.error('Load dashboard error:', error);
+      showToast('Error loading dashboard data', true);
+      document.getElementById('eventsTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center; padding:40px; color:#F87171;">⚠️ Failed to load data. Make sure backend is running on port 5517</td></tr>';
+    }
+  }
+
+  // ========== DISPLAY RECENT EVENTS ==========
+  function displayRecentEvents(events, registrations) {
+    const tableBody = document.getElementById('eventsTableBody');
+    
+    if (events.length === 0) {
+      tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:40px; color:#6B7280;">No events found. Click "Add New Event" to create one.</td></tr>';
+      return;
+    }
+    
+    // Sort by date (newest first) and take first 5
+    const sortedEvents = [...events].sort((a, b) => new Date(b.date) - new Date(a.date));
+    const recentEvents = sortedEvents.slice(0, 5);
+    
+    tableBody.innerHTML = recentEvents.map(event => {
+      // Get registration count for this event
+      const eventRegistrations = registrations.filter(r => r.event_id == event.id);
+      const registrationCount = eventRegistrations.length;
+      const capacity = event.capacity || 100;
+      
+      // Determine status
+      const eventDate = new Date(event.date);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const isUpcoming = eventDate >= today;
+      const status = isUpcoming ? 'Upcoming' : 'Completed';
+      const statusClass = isUpcoming ? 'status-upcoming' : 'status-completed';
+      
+      return `
+        <tr>
+          <td><strong>${escapeHtml(event.title)}</strong></td>
+          <td>${formatDate(event.date)}</td>
+          <td>${escapeHtml(event.venue)}</td>
+          <td>${registrationCount} / ${capacity}</td>
+          <td><span class="status-badge ${statusClass}">${status}</span></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // ========== UTILITY FUNCTIONS ==========
+  function formatDate(dateStr) {
+    if (!dateStr) return 'TBD';
+    try {
+      const date = new Date(dateStr);
+      if (!isNaN(date.getTime())) {
+        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+      return dateStr;
+    } catch(e) {
+      return dateStr;
+    }
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function handleLogout() {
+    localStorage.removeItem('admin_session');
+    window.location.href = 'adminentry.html';
+  }
+
+  // ========== AUTO-REFRESH EVERY 30 SECONDS ==========
+  let refreshInterval;
+  
+  function startAutoRefresh() {
+    if (refreshInterval) clearInterval(refreshInterval);
+    refreshInterval = setInterval(() => {
+      loadDashboard();
+    }, 30000); // Refresh every 30 seconds
+  }
+
+  // ========== INITIALIZE ==========
+  if (checkAdminAuth()) {
+    loadDashboard();
+    startAutoRefresh();
+  }
+</script>
+</body>
+</html>

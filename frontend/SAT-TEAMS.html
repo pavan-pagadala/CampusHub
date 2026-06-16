@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>HCET CampusHub • SAT Teams</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0B0F19; font-family: 'Inter', sans-serif; color: #F9FAFB; }
+    
+    .navbar {
+      background: rgba(11, 15, 25, 0.95);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #2D3748;
+      padding: 14px 0;
+    }
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .logo h1 { font-size: 1.4rem; font-weight: 800; background: linear-gradient(135deg, #F9FAFB, #8B5CF6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .logo p { font-size: 0.65rem; color: #8B5CF6; }
+    .nav-links { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; }
+    .nav-links a { color: #9CA3AF; text-decoration: none; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: #8B5CF6; }
+    .nav-right { display: flex; align-items: center; gap: 16px; }
+    .signin-btn {
+      background: linear-gradient(135deg, #4F46E5, #6366F1);
+      padding: 8px 20px;
+      border-radius: 40px;
+      color: white;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #4F46E5, #8B5CF6);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .logout-btn {
+      background: rgba(239,68,68,0.15);
+      border: 1px solid #EF4444;
+      padding: 6px 14px;
+      border-radius: 30px;
+      color: #F87171;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    @media (max-width: 768px) {
+      .nav-container { justify-content: center; }
+      .nav-links { width: 100%; justify-content: center; gap: 20px; }
+    }
+
+    .hero {
+      text-align: center;
+      padding: 48px 24px 32px;
+    }
+    .hero h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #F9FAFB, #8B5CF6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero p {
+      color: #9CA3AF;
+      margin-top: 12px;
+      max-width: 560px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .search-container {
+      max-width: 500px;
+      margin: 0 auto 40px;
+      padding: 0 16px;
+    }
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #111827;
+      border: 1px solid #2D3748;
+      border-radius: 60px;
+      padding: 12px 20px;
+      transition: all 0.2s;
+    }
+    .search-bar:focus-within { border-color: #8B5CF6; box-shadow: 0 0 0 3px rgba(139,92,246,0.15); }
+    .search-bar input {
+      background: transparent;
+      border: none;
+      color: #F3F4F6;
+      width: 100%;
+      outline: none;
+      font-size: 14px;
+    }
+    .search-bar input::placeholder { color: #6B7280; }
+    .search-bar i { color: #8B5CF6; }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 24px 60px;
+    }
+    .clubs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 32px;
+    }
+    .club-card {
+      background: #111827;
+      border: 1px solid #2D3748;
+      border-radius: 24px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .club-card:hover {
+      transform: translateY(-6px);
+      border-color: #8B5CF6;
+      box-shadow: 0 20px 35px -12px rgba(139, 92, 246, 0.25);
+    }
+    .club-image {
+      height: 180px;
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .club-image i {
+      font-size: 70px;
+      color: #A78BFA;
+    }
+    .club-category {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0,0,0,0.6);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #A78BFA;
+      border: 1px solid rgba(139,92,246,0.5);
+    }
+    .club-info {
+      padding: 24px;
+    }
+    .club-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #F9FAFB;
+    }
+    .club-description {
+      font-size: 0.85rem;
+      color: #9CA3AF;
+      line-height: 1.5;
+      margin: 12px 0;
+    }
+    .club-stats {
+      display: flex;
+      gap: 20px;
+      margin: 16px 0;
+      padding: 12px 0;
+      border-top: 1px solid #2D3748;
+      border-bottom: 1px solid #2D3748;
+    }
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #6B7280;
+    }
+    .stat i { color: #8B5CF6; width: 18px; }
+    .stat span { color: #F3F4F6; font-weight: 600; }
+    .club-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+    }
+    .member-status {
+      font-size: 0.75rem;
+      color: #4ADE80;
+      background: rgba(34,197,94,0.1);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+    .join-btn {
+      background: linear-gradient(135deg, #4F46E5, #6366F1);
+      border: none;
+      border-radius: 30px;
+      padding: 8px 20px;
+      color: white;
+      font-weight: 600;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .join-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(79,70,229,0.4);
+    }
+    .join-btn.joined {
+      background: #1F2937;
+      border: 1px solid #22C55E;
+      color: #4ADE80;
+      cursor: default;
+    }
+    .join-btn.joined:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 60px;
+      color: #6B7280;
+    }
+    .no-results i { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+
+    .footer {
+      background: #060911;
+      padding: 28px;
+      text-align: center;
+      border-top: 1px solid #1F2937;
+      font-size: 0.75rem;
+      color: #6B7280;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1F2937;
+      border: 1px solid #22C55E;
+      color: #4ADE80;
+      padding: 12px 24px;
+      border-radius: 50px;
+      z-index: 2000;
+      display: none;
+    }
+    .toast.show { display: block; animation: fadeUp 0.3s ease; }
+    .toast.error { border-color: #EF4444; color: #F87171; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 1.6rem; }
+      .clubs-grid { grid-template-columns: 1fr; }
+      .container { padding: 0 16px 40px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="navbar">
+  <div class="nav-container">
+    <div class="logo">
+      <h1>HCET CampusHub</h1>
+      <p>Hindu College of Engineering and Technology</p>
+    </div>
+    <div class="nav-links">
+      <a href="homepage.html">Home</a>
+      <a href="eventinfo.html">Events</a>
+      <a href="SAT-TEAMS.html" class="active">Clubs</a>
+      <a href="profilepage.html">Profile</a>
+    </div>
+    <div class="nav-right" id="authContainer"></div>
+  </div>
+</div>
+
+<div class="hero">
+  <h1>Explore SAT Teams</h1>
+  <p>Join student clubs, participate in activities, and build your network</p>
+</div>
+
+<div class="search-container">
+  <div class="search-bar">
+    <i class="fas fa-search"></i>
+    <input type="text" id="searchInput" placeholder="Search clubs by name...">
+  </div>
+</div>
+
+<div class="container">
+  <div class="clubs-grid" id="clubsGrid"></div>
+</div>
+
+<div class="footer">
+  <p>© 2026 HCET CampusHub | Connecting Campus Life</p>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  // ========== BACKEND API URL ==========
+  const API_BASE_URL = 'http://localhost:5517/api';
+  
+  // ========== CLUBS DATA ==========
+  const clubsData = [
+    {
+      id: "ai",
+      name: "AI Club",
+      category: "Technical",
+      description: "Exploring artificial intelligence, machine learning, and data science through workshops, hackathons, and research projects. Open to all skill levels.",
+      members: 250,
+      events: 3,
+      page: "AI-SAT.html",
+      icon: "fa-brain",
+      color: "#8B5CF6"
+    },
+    {
+      id: "tech",
+      name: "Technical Club",
+      category: "Technical",
+      description: "The hub for tech enthusiasts. Coding challenges, hardware workshops, hackathons, and tech talks. From circuits to cloud — we build it all.",
+      members: 320,
+      events: 4,
+      page: "Tech-SAT.html",
+      icon: "fa-microchip",
+      color: "#3B82F6"
+    },
+    {
+      id: "service",
+      name: "Service Club",
+      category: "Service",
+      description: "Dedicated to giving back. Blood donation drives, community outreach programs, environmental initiatives, and social awareness campaigns.",
+      members: 180,
+      events: 2,
+      page: "SRVS-SAT.html",
+      icon: "fa-hand-holding-heart",
+      color: "#F59E0B"
+    },
+    {
+      id: "comm",
+      name: "Communication Club",
+      category: "Communication",
+      description: "Enhance public speaking, debate, leadership, and interpersonal skills. Elocution contests, group discussions, and personality development workshops.",
+      members: 210,
+      events: 3,
+      page: "CMN-SAT.html",
+      icon: "fa-comments",
+      color: "#EC4899"
+    }
+  ];
+
+  // ========== GLOBAL VARIABLES ==========
+  let session = null;
+  let joinedClubs = [];
+
+  // ========== HELPER FUNCTIONS ==========
+  function showToast(message, isError = false) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    if (isError) {
+      toast.classList.add('error');
+    } else {
+      toast.classList.remove('error');
+    }
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  function getSession() {
+    try {
+      const sessionData = localStorage.getItem('campushub_session');
+      if (sessionData) {
+        session = JSON.parse(sessionData);
+        if (session.loginTime && Date.now() - session.loginTime > 24 * 60 * 60 * 1000) {
+          logout();
+          return null;
+        }
+        return session;
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function updateAuthUI() {
+    const container = document.getElementById('authContainer');
+    const currentSession = getSession();
+    
+    if (currentSession && currentSession.name) {
+      container.innerHTML = `
+        <div style="display:flex; gap:12px;">
+          <div class="user-avatar" onclick="location.href='profilepage.html'">${currentSession.name.charAt(0).toUpperCase()}</div>
+          <button class="logout-btn" onclick="logout()">Sign Out</button>
+        </div>
+      `;
+    } else {
+      container.innerHTML = `<button class="signin-btn" onclick="goToSignIn()">Sign In</button>`;
+    }
+  }
+
+  function goToSignIn() {
+    window.location.href = 'signin.html';
+  }
+
+  function logout() {
+    localStorage.removeItem('campushub_session');
+    session = null;
+    showToast('Signed out successfully');
+    setTimeout(() => location.reload(), 1000);
+  }
+
+  function loadJoinedClubs() {
+    const stored = localStorage.getItem('campushub_joinedClubs');
+    if (stored) {
+      joinedClubs = JSON.parse(stored);
+    } else {
+      joinedClubs = [];
+    }
+  }
+
+  function saveJoinedClubs() {
+    localStorage.setItem('campushub_joinedClubs', JSON.stringify(joinedClubs));
+  }
+
+  function isMember(clubName) {
+    return joinedClubs.includes(clubName);
+  }
+
+  function joinClub(clubName, clubId, event) {
+    event.stopPropagation();
+    
+    const currentSession = getSession();
+    if (!currentSession) {
+      showToast('Please sign in to join clubs', true);
+      setTimeout(() => goToSignIn(), 1500);
+      return;
+    }
+    
+    if (isMember(clubName)) {
+      showToast(`You are already a member of ${clubName}`);
+      return;
+    }
+    
+    joinedClubs.push(clubName);
+    saveJoinedClubs();
+    
+    // Update session
+    if (currentSession.joinedClubs) {
+      currentSession.joinedClubs.push(clubId);
+    } else {
+      currentSession.joinedClubs = [clubId];
+    }
+    localStorage.setItem('campushub_session', JSON.stringify(currentSession));
+    
+    renderClubs(document.getElementById('searchInput').value);
+    showToast(`🎉 Welcome to ${clubName}!`);
+  }
+
+  function renderClubs(searchTerm = '') {
+    let filtered = [...clubsData];
+    if (searchTerm) {
+      filtered = filtered.filter(club => 
+        club.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        club.category.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+    
+    const grid = document.getElementById('clubsGrid');
+    if (filtered.length === 0) {
+      grid.innerHTML = '<div class="no-results"><i class="fas fa-search"></i><p>No clubs found matching your search</p></div>';
+      return;
+    }
+    
+    grid.innerHTML = filtered.map(club => {
+      const member = isMember(club.name);
+      return `
+        <div class="club-card">
+          <div class="club-image" style="background: linear-gradient(135deg, rgba(0,0,0,0.3), rgba(0,0,0,0.5)), linear-gradient(135deg, ${club.color}20, ${club.color}40);">
+            <i class="fas ${club.icon}"></i>
+            <span class="club-category">${club.category}</span>
+          </div>
+          <div class="club-info">
+            <h3 class="club-name">${escapeHtml(club.name)}</h3>
+            <p class="club-description">${escapeHtml(club.description)}</p>
+            <div class="club-stats">
+              <div class="stat"><i class="fas fa-users"></i> <span>${club.members}</span> members</div>
+              <div class="stat"><i class="fas fa-calendar-alt"></i> <span>${club.events}</span> upcoming events</div>
+            </div>
+            <div class="club-footer">
+              ${member ? '<span class="member-status"><i class="fas fa-check-circle"></i> Member</span>' : '<span></span>'}
+              <div>
+                <button class="join-btn ${member ? 'joined' : ''}" onclick="joinClub('${club.name}', '${club.id}', event)" ${member ? 'disabled' : ''}>
+                  ${member ? '✓ Joined' : '+ Join Club'}
+                </button>
+                <button class="join-btn" style="margin-left: 8px; background: #374151;" onclick="event.stopPropagation(); window.location.href='${club.page}'">
+                  Explore →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // ========== INITIALIZE ==========
+  function init() {
+    updateAuthUI();
+    loadJoinedClubs();
+    renderClubs();
+    
+    // Search functionality
+    const searchInput = document.getElementById('searchInput');
+    let searchTimeout;
+    searchInput.addEventListener('input', (e) => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        renderClubs(e.target.value);
+      }, 300);
+    });
+  }
+  
+  // Make functions global for onclick handlers
+  window.joinClub = joinClub;
+  window.goToSignIn = goToSignIn;
+  window.logout = logout;
+  
+  init();
+</script>
+</body>
+</html>
